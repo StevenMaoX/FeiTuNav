@@ -1,0 +1,99 @@
+{
+  "instruction": "move forward smoothly while keeping the target in view",
+  "num_samples": 2,
+  "output_dir": "outputs/runs",
+  "visualize": true,
+  "scale_image_source": "video_first_frame",
+  "image_source": {
+    "type": "realsense_d435",
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "warmup_frames": 30,
+    "serial_number": "",
+    "enable_depth": true,
+    "align_depth_to_color": true
+  },
+  "video_prompt_template": "Generate a realistic future navigation video conditioned on the given starting image.\n\nPrimary instruction:\n{instruction}\n\nViewpoint constraints:\n- Keep a first-person onboard camera perspective.\n- Preserve scene layout, object identity, and geometry from the start frame.\n- Use smooth physically plausible camera motion.\n- Avoid impossible camera jumps, sudden zooms, scene collapse, or object hallucination.",
+  "video_negative_prompt": "drone body, propellers, landing gear, text overlay, abrupt cuts, scene mismatch, object hallucination",
+  "video_sampling": {
+    "enabled": true,
+    "provider": "lightx2v_server",
+    "base_url": "https://handcuff-annex-impure.ngrok-free.dev",
+    "endpoint": "/v1/tasks/video",
+    "api_key": "",
+    "timeout_sec": 180.0,
+    "output_dir": "outputs/videos",
+    "mock_video_paths": [],
+    "task_status_url_template": "{base_url}/v1/tasks/{task_id}/status",
+    "result_url_template": "{base_url}/v1/tasks/{task_id}/result",
+    "submit_mode": "form",
+    "save_result_path_template": "final_real_{seed}_{idx}.mp4",
+    "ngrok_skip_browser_warning": true,
+    "poll_interval_sec": 3.0,
+    "poll_timeout_sec": 900.0,
+    "parameters": {
+      "num_fragments": 1,
+      "infer_steps": 5,
+      "target_video_length": 81,
+      "video_duration": 5,
+      "target_fps": 16,
+      "use_prompt_enhancer": false
+    }
+  },
+  "video_quality_filter": {
+    "enabled": true,
+    "min_frames": 12,
+    "max_eval_frames": 48,
+    "min_motion_mean": 1.2,
+    "max_motion_cv": 1.8,
+    "max_jump_ratio": 6.0,
+    "min_quality_score": 0.15
+  },
+  "video_judge": {
+    "enabled": true,
+    "select_top_k": 1,
+    "require_pass": true,
+    "video_fps": 2,
+    "max_frames": 16,
+    "local_video_mode": "frame_list",
+    "dashscope_api_key": "sk-e1f72659a0df4b45aa1e4789cac744e4",
+    "model": "qwen3.6-plus",
+    "max_tokens": 1200,
+    "temperature": 0.0,
+    "timeout_sec": 180.0,
+    "log_prompt": false,
+    "weights": {
+      "task_performance": 1.4,
+      "action_safety": 0.8,
+      "scene_consistency": 0.8
+    }
+  },
+  "frame_sampling": {
+    "num_frames": 8,
+    "save_debug_frames": false,
+    "debug_dir": "outputs/frames"
+  },
+  "pi3": {
+    "endpoint": "https://absentee-pushiness-dolly.ngrok-free.dev/decode",
+    "api_key": "",
+    "timeout_sec": 60.0,
+    "target_waypoints": 8,
+    "return_fields": ["waypoints_norm", "yaw_deg", "camera_poses", "scale_hint", "pi3_depth_npz_b64"],
+    "remote_accept_raw_pose": true,
+    "pose_stride": 1,
+    "pose_min_translation": 0.02,
+    "normalize_pose_waypoints": false,
+    "max_waypoints_from_pose": 8,
+    "ngrok_skip_browser_warning": true
+  },
+  "moge2": {
+    "endpoint": "https://elusive-unsubtle-casket.ngrok-free.dev/scale",
+    "api_key": "",
+    "timeout_sec": 30.0,
+    "send_image_b64": true,
+    "send_desired_distance": true,
+    "send_instruction": true,
+    "ngrok_skip_browser_warning": true
+  }
+}

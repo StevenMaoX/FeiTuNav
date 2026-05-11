@@ -1,0 +1,6 @@
+numpy
+opencv-python
+requests
+matplotlib
+dashscope
+pyrealsense2
